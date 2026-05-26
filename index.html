@@ -54,6 +54,7 @@
       color: var(--ink);
       font-family: 'Inter', 'Noto Sans TC', sans-serif;
       overflow-x: hidden;
+      min-height: 100vh;
     }
 
     body::before {
@@ -66,6 +67,43 @@
         linear-gradient(rgba(75, 93, 70, 0.038) 1px, transparent 1px),
         linear-gradient(90deg, rgba(75, 93, 70, 0.038) 1px, transparent 1px);
       background-size: 64px 64px;
+    }
+
+    .video-bg-wrapper {
+      position: fixed;
+      inset: 0;
+      z-index: -3;
+      overflow: hidden;
+      pointer-events: none;
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .video-bg-wrapper::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.60);
+      pointer-events: none;
+    }
+
+    .video-bg {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 110%;
+      height: 110%;
+      min-width: 110%;
+      min-height: 110%;
+      transform: translate(-50%, -50%);
+      border: none;
+      opacity: 0.36;
+      filter: saturate(0.92) brightness(1.00) contrast(0.96);
+      pointer-events: none;
+    }
+
+    #home .hero-content {
+      position: relative;
+      z-index: 1;
     }
 
     #networkCanvas {
@@ -300,6 +338,18 @@
       color: var(--uji);
     }
 
+    .hero-title {
+      background: linear-gradient(120deg, #2C2A28 0%, #9A7650 48%, #D4BE95 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-subtitle {
+      color: #4B5D46;
+    }
+
     /* ── Fade-in ── */
     .fade-up {
       opacity: 0;
@@ -354,6 +404,14 @@
 </head>
 
 <body class="antialiased">
+  <div class="video-bg-wrapper" aria-hidden="true">
+    <iframe class="video-bg"
+      src="https://www.youtube.com/embed/Eji3K_msWL8?autoplay=1&mute=1&controls=0&loop=1&playlist=Eji3K_msWL8&modestbranding=1&rel=0&showinfo=0&iv_load_policy=3&playsinline=1"
+      title="背景影片"
+      allow="autoplay; fullscreen; picture-in-picture"
+      allowfullscreen>
+    </iframe>
+  </div>
   <canvas id="networkCanvas"></canvas>
 
   <!-- ════════════════════════════════════
@@ -404,24 +462,31 @@
     <!-- ════════════════════════════════════
          HERO
     ════════════════════════════════════ -->
-    <section id="home" class="relative min-h-screen flex items-center px-5 md:px-8 pt-28 pb-20">
+    <section id="home" class="relative min-h-screen flex items-center px-5 md:px-8 pt-20 md:pt-24 pb-20">
       <div class="mx-auto grid max-w-6xl w-full items-center gap-14 lg:grid-cols-[1.05fr_0.95fr]">
 
         <!-- Left -->
         <div class="fade-up">
           <p class="s-label mb-5">AI Product Manager · EdTech · Experience Design</p>
 
-          <h1 class="text-5xl sm:text-6xl lg:text-7xl font-semibold tracking-tight leading-[1.08]" style="color:var(--ink)">
+          <h1 class="hero-title text-5xl sm:text-6xl lg:text-7xl font-semibold tracking-tight leading-[1.08]">
             Momiji Chen
           </h1>
 
-          <div class="mt-4 text-2xl sm:text-3xl font-medium leading-tight" style="color:var(--matcha)">
+          <div class="hero-subtitle mt-4 text-2xl sm:text-3xl font-medium leading-tight">
             <span id="typewriter" class="type-cursor"></span>
           </div>
 
-          <p class="mt-7 max-w-xl text-[1.05rem] leading-[1.9]" style="color:rgba(44,42,40,.62)">
-            10 年跨域產品推動經驗，將複雜的創意、技術與需求轉化為清楚可執行的體驗。以 AI、教育科技與人本設計，協助團隊從模糊走向落地。
-          </p>
+          <div class="mt-7 max-w-xl text-[1.05rem] leading-[1.9] text-gray-800" style="color:rgba(44,42,40,.72)">
+            <p class="mb-4">
+              從 AI 標註流程、AR 教育產品到政府提案，<br />
+              我習慣在不同領域的交界處工作，把模糊的需求轉化成可以實際運作的東西。
+            </p>
+            <p>
+              設計出身，做過 PM、帶過團隊、寫過補助案、站上國際展場。<br />
+              不是因為樣樣精通，而是每一次都在找那條能走的路。
+            </p>
+          </div>
 
           <!-- Quick stats -->
           <div class="mt-8 flex flex-wrap gap-3">
