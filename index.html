@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>陳羽書｜AI 科技產品經理・互動體驗設計者</title>
+  <meta name="description" content="陳羽書，AI 科技產品經理、跨域整合型 PM、教育科技與互動體驗設計者。協助創新產品從概念、需求、體驗設計到實際落地。" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-yH6T6Gx7RDs3C2nB8i3k3G0YgH6g4quK+yKrYg0L9YMcBBH3Dl+4jJQxVYqz/iwOKhFTo3a2CBl6hu0R4p5KjQw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            mist: '#4B5D46',
+            slategreen: '#708C69',
+            milk: '#8EA45B',
+            rust: '#D4BE95',
+            parchment: '#F4EFE4',
+            fog: '#FBF9F4',
+            graphite: '#2C2A28'
+          },
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans TC', 'ui-sans-serif', 'system-ui', 'sans-serif']
+          },
+          boxShadow: {
+            soft: '0 24px 80px rgba(77, 93, 84, 0.12)',
+            glass: '0 20px 60px rgba(90, 112, 102, 0.14)'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /*
+    個人品牌網站
+    ├── 固定導覽列 Navigation
+    ├── 首頁 Hero
+    │   ├── 打字機主標題
+    │   ├── 品牌副標語
+    │   └── CTA 按鈕
+    ├── 關於陳羽書 About
+    ├── 核心定位 Positioning
+    ├── 服務項目 Services
+    ├── 實戰案例 Case Studies
+    ├── 休閒活動與創作面 Beyond Product
+    ├── 預約諮詢 Consultation CTA
+    └── Footer
+    */
+
+    :root {
+      --mist: #4B5D46; /* 抹茶深綠 */
+      --slategreen: #708C69; /* 宇治茶綠 */
+      --milk: #8EA45B; /* 若草亮綠 */
+      --rust: #D4BE95; /* 燈籠暖金 */
+      --parchment: #F4EFE4; /* 和紙米白 */
+      --fog: #FBF9F4; /* 霧白 */
+      --graphite: #2C2A28; /* 墨炭黑 */
+      --muted: #C7D0C1; /* 霧灰綠 */
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 10% 15%, rgba(75, 93, 70, 0.16), transparent 28%),
+        radial-gradient(circle at 88% 8%, rgba(212, 190, 149, 0.22), transparent 30%),
+        radial-gradient(circle at 50% 100%, rgba(142, 164, 91, 0.08), transparent 24%),
+        linear-gradient(135deg, #FBF9F4 0%, #F4EFE4 36%, #E9E6DD 100%);
+      color: var(--graphite);
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: -3;
+      background-image:
+        linear-gradient(rgba(75, 93, 70, 0.055) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(112, 140, 105, 0.055) 1px, transparent 1px);
+      background-size: 56px 56px;
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,.8), rgba(0,0,0,.15));
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 20% 80%, rgba(244,239,228,0.9), transparent 22%),
+        radial-gradient(circle at 70% 40%, rgba(112,140,105,0.08), transparent 24%);
+      filter: blur(14px);
+      animation: watercolorFlow 16s ease-in-out infinite alternate;
+    }
+
+    @keyframes watercolorFlow {
+      0% { transform: translate3d(-1%, 0, 0) scale(1); opacity: .8; }
+      100% { transform: translate3d(1%, -1%, 0) scale(1.04); opacity: 1; }
+    }
+
+    #networkCanvas {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      opacity: .45;
+    }
+
+    .glass {
+      background: rgba(244, 239, 228, 0.62);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(212, 190, 149, 0.32);
+      box-shadow: 0 20px 70px rgba(72, 91, 82, 0.12);
+    }
+
+    .premium-card {
+      background:
+        linear-gradient(145deg, rgba(244,239,228,.82), rgba(244,239,228,.52)),
+        linear-gradient(135deg, rgba(75,93,70,.12), rgba(212,190,149,.10));
+      border: 1px solid rgba(75, 93, 70, 0.18);
+      box-shadow: 0 18px 50px rgba(72, 91, 82, 0.09);
+      transition: transform .45s ease, box-shadow .45s ease, border-color .45s ease;
+    }
+
+    .premium-card:hover {
+      transform: translateY(-8px);
+      border-color: rgba(75, 93, 70, 0.38);
+      box-shadow: 0 30px 80px rgba(72, 91, 82, 0.18);
+    }
+
+    .section-label {
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      font-size: .75rem;
+      color: var(--mist);
+      font-weight: 700;
+    }
+
+    .soft-line {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(75,93,70,.35), transparent);
+    }
+
+    .type-cursor::after {
+      content: "|";
+      margin-left: 4px;
+      color: var(--mist);
+      animation: blink 1s infinite;
+    }
+
+    @keyframes blink {
+      0%, 45% { opacity: 1; }
+      46%, 100% { opacity: 0; }
+    }
+
+    .cta-button {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(75,93,70,.35);
+      background:
+        linear-gradient(135deg, rgba(244,239,228,.88), rgba(244,239,228,.55)),
+        linear-gradient(135deg, rgba(75,93,70,.12), rgba(212,190,149,.18));
+      color: var(--graphite);
+      transition: transform .35s ease, box-shadow .35s ease, border-color .35s ease;
+    }
+
+    .cta-button::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background: radial-gradient(circle, rgba(75,93,70,.26), transparent 58%);
+      opacity: 0;
+      transition: opacity .35s ease;
+    }
+
+    .cta-button .hover-text {
+      display: none;
+      position: relative;
+      z-index: 1;
+    }
+
+    .cta-button .default-text {
+      position: relative;
+      z-index: 1;
+    }
+
+    .cta-button:hover {
+      transform: translateY(-4px);
+      border-color: rgba(75,93,70,.58);
+      box-shadow: 0 16px 42px rgba(75,93,70,.22);
+    }
+
+    .cta-button:hover::before {
+      opacity: 1;
+    }
+
+    .cta-button:hover .default-text {
+      display: none;
+    }
+
+    .cta-button:hover .hover-text {
+      display: inline;
+    }
+
+    .fade-up {
+      opacity: 0;
+      transform: translateY(34px);
+      transition: opacity .75s ease, transform .75s ease;
+    }
+
+    .fade-up.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .floating {
+      animation: floating 7s ease-in-out infinite;
+    }
+
+    @keyframes floating {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-14px); }
+    }
+
+    .watercolor-stroke {
+      position: relative;
+    }
+
+    .watercolor-stroke::before {
+      content: "";
+      position: absolute;
+      left: -8%;
+      right: -8%;
+      bottom: 8%;
+      height: 42%;
+      z-index: -1;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(212,190,149,.32), rgba(75,93,70,.20), rgba(212,190,149,.16));
+      filter: blur(7px);
+      transform: rotate(-1.5deg);
+    }
+
+    .paper-texture {
+      background-image:
+        radial-gradient(rgba(75,93,70,.08) 1px, transparent 1px),
+        linear-gradient(135deg, rgba(244,239,228,.72), rgba(244,239,228,.56));
+      background-size: 18px 18px, auto;
+    }
+
+    .nav-link {
+      position: relative;
+      color: rgba(39,49,45,.74);
+      transition: color .3s ease;
+    }
+
+    .nav-link::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -6px;
+      width: 0;
+      height: 1px;
+      background: var(--mist);
+      transition: width .3s ease;
+    }
+
+    .nav-link:hover {
+      color: var(--mist);
+    }
+
+    .nav-link:hover::after {
+      width: 100%;
+    }
+  </style>
+</head>
+
+<body class="font-sans antialiased">
+  <canvas id="networkCanvas"></canvas>
+
+  <!-- Navigation -->
+  <header class="fixed top-0 left-0 right-0 z-50 px-4 py-4">
+    <nav class="glass mx-auto flex max-w-7xl items-center justify-between rounded-full px-5 py-3 md:px-7">
+      <a href="#home" class="flex items-center gap-3">
+        <span class="grid h-9 w-9 place-items-center rounded-full bg-mist/10 text-mist ring-1 ring-mist/20">羽</span>
+        <span class="hidden text-sm font-semibold tracking-wide text-graphite sm:inline">CHEN YU-SHU</span>
+      </a>
+
+      <button id="menuBtn" class="rounded-full border border-mist/20 px-3 py-2 text-sm text-slategreen md:hidden">
+        Menu
+      </button>
+
+      <div id="desktopNav" class="hidden items-center gap-7 text-sm font-medium md:flex">
+        <a class="nav-link" href="#home">首頁</a>
+        <a class="nav-link" href="#about">關於陳羽書</a>
+        <a class="nav-link" href="#cases">實戰案例</a>
+        <a class="nav-link" href="#beyond">休閒活動</a>
+        <a class="nav-link" href="#consult">預約諮詢</a>
+      </div>
+    </nav>
+
+    <div id="mobileNav" class="glass mx-auto mt-3 hidden max-w-7xl rounded-3xl px-5 py-4 md:hidden">
+      <div class="grid gap-3 text-sm font-medium">
+        <a class="mobile-link text-slategreen" href="#home">首頁</a>
+        <a class="mobile-link text-slategreen" href="#about">關於陳羽書</a>
+        <a class="mobile-link text-slategreen" href="#cases">實戰案例</a>
+        <a class="mobile-link text-slategreen" href="#beyond">休閒活動</a>
+        <a class="mobile-link text-slategreen" href="#consult">預約諮詢</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section id="home" class="relative flex min-h-screen items-center px-5 pb-20 pt-32 md:px-8">
+      <div class="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-[1.1fr_.9fr]">
+        <div class="fade-up">
+          <p class="section-label mb-5">AI Product Manager · EdTech · Experience Design</p>
+
+          <h1 class="max-w-5xl text-5xl font-semibold leading-tight tracking-[-0.05em] text-graphite sm:text-6xl lg:text-7xl">
+            <span id="typewriter" class="type-cursor watercolor-stroke"></span>
+          </h1>
+
+          <p class="mt-8 max-w-2xl text-lg leading-8 text-slategreen/85 md:text-xl">
+            將複雜的創意、技術與需求，轉化為清楚可執行的產品體驗。
+            以 AI、教育科技與人本設計，協助團隊從模糊走向落地。
+          </p>
+
+          <div class="mt-10 flex flex-col gap-4 sm:flex-row">
+            <a href="#cases" class="cta-button rounded-full px-7 py-4 text-center text-sm font-semibold">
+              <span class="default-text">View My Work</span>
+              <span class="hover-text">Status: Ready to Connect</span>
+            </a>
+            <a href="https://calendar.app.google/4akmDj5Bpy3jWL1q6" target="_blank" rel="noopener"
+               class="cta-button rounded-full px-7 py-4 text-center text-sm font-semibold">
+              <span class="default-text">Book a Consultation</span>
+              <span class="hover-text">Status: Ready to Connect</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="fade-up floating relative">
+          <div class="premium-card rounded-[2rem] p-6 md:p-8">
+            <div class="mb-8 flex items-center justify-between">
+              <div>
+                <p class="text-xs font-bold uppercase tracking-[.24em] text-mist">Product Clarity System</p>
+                <h2 class="mt-3 text-2xl font-semibold text-graphite">從想法到體驗的轉譯者</h2>
+              </div>
+              <div class="h-12 w-12 rounded-2xl bg-mist/10 ring-1 ring-mist/20"></div>
+            </div>
+
+            <div class="space-y-4">
+              <div class="rounded-3xl bg-parchment/60 p-5 ring-1 ring-mist/10">
+                <div class="mb-3 flex items-center gap-3">
+                  <span class="h-2.5 w-2.5 rounded-full bg-mist"></span>
+                  <p class="text-sm font-semibold text-graphite">Discovery</p>
+                </div>
+                <p class="text-sm leading-6 text-slategreen/80">釐清使用者、場景、痛點與產品方向。</p>
+              </div>
+
+              <div class="rounded-3xl bg-parchment/60 p-5 ring-1 ring-mist/10">
+                <div class="mb-3 flex items-center gap-3">
+                  <span class="h-2.5 w-2.5 rounded-full bg-milk"></span>
+                  <p class="text-sm font-semibold text-graphite">Experience Design</p>
+                </div>
+                <p class="text-sm leading-6 text-slategreen/80">讓技術被理解、被喜歡，也真正被使用。</p>
+              </div>
+
+              <div class="rounded-3xl bg-parchment/60 p-5 ring-1 ring-mist/10">
+                <div class="mb-3 flex items-center gap-3">
+                  <span class="h-2.5 w-2.5 rounded-full bg-rust"></span>
+                  <p class="text-sm font-semibold text-graphite">Execution</p>
+                </div>
+                <p class="text-sm leading-6 text-slategreen/80">在有限資源下，建立能落地與持續運行的流程。</p>
+              </div>
+            </div>
+
+            <div class="mt-8 grid grid-cols-3 gap-3 text-center">
+              <div class="rounded-2xl bg-parchment/70 p-4">
+                <p class="text-2xl font-semibold text-mist">10+</p>
+                <p class="mt-1 text-xs text-slategreen/70">年跨域經驗</p>
+              </div>
+              <div class="rounded-2xl bg-parchment/70 p-4">
+                <p class="text-2xl font-semibold text-mist">60%</p>
+                <p class="mt-1 text-xs text-slategreen/70">流程成本降低</p>
+              </div>
+              <div class="rounded-2xl bg-parchment/70 p-4">
+                <p class="text-2xl font-semibold text-mist">AI</p>
+                <p class="mt-1 text-xs text-slategreen/70">產品轉譯</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- About -->
+    <section id="about" class="px-5 py-24 md:px-8">
+      <div class="mx-auto max-w-7xl">
+        <div class="grid gap-12 lg:grid-cols-[.9fr_1.1fr]">
+          <div class="fade-up">
+            <p class="section-label">About Yu-Shu</p>
+            <h2 class="mt-5 text-4xl font-semibold tracking-[-0.04em] text-graphite md:text-5xl">
+              讓技術不只是功能，<br class="hidden md:block" />
+              而是能被參與的體驗。
+            </h2>
+          </div>
+
+          <div class="fade-up space-y-6 text-base leading-8 text-slategreen/85 md:text-lg">
+            <p>
+              我是陳羽書，現任初版數位內容股份有限公司產品經理，專注於教育科技、AI 應用與數位互動體驗設計。
+            </p>
+            <p>
+              我擁有 10 年跨領域產品與專案推動經驗，曾負責 AI 標註專案統籌，並擔任 FANSEE 旗下產品
+              「童畫童話」產品經理，參與產品策略、UI/UX 設計、使用者體驗規劃與跨部門協作。
+            </p>
+            <p>
+              我的專業定位，是協助創新產品從概念發想、需求整理、體驗設計，到實際落地與市場展示。
+              我希望讓技術不只是功能，而能轉化為被使用者理解、喜歡並願意參與的體驗。
+            </p>
+          </div>
+        </div>
+
+        <div class="soft-line my-16"></div>
+
+        <div class="fade-up grid gap-5 md:grid-cols-3">
+          <div class="premium-card rounded-[1.75rem] p-7">
+            <p class="mb-4 text-sm font-bold text-mist">服務對象</p>
+            <p class="leading-7 text-slategreen/80">
+              教育科技公司、內容品牌、學校、圖書館、展覽場域、文化機構，以及探索 AI、AR 與兒童學習體驗的組織。
+            </p>
+          </div>
+          <div class="premium-card rounded-[1.75rem] p-7">
+            <p class="mb-4 text-sm font-bold text-mist">核心能力</p>
+            <p class="leading-7 text-slategreen/80">
+              在創意、技術與商業需求之間進行轉譯，協助不同角色對齊目標，形成可開發、測試與推廣的方案。
+            </p>
+          </div>
+          <div class="premium-card rounded-[1.75rem] p-7">
+            <p class="mb-4 text-sm font-bold text-mist">合作價值</p>
+            <p class="leading-7 text-slategreen/80">
+              將抽象需求整理成清楚產品架構，並在有限資源下找到最適合落地的路徑。
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Positioning -->
+    <section class="px-5 py-24 md:px-8">
+      <div class="mx-auto max-w-7xl">
+        <div class="fade-up mx-auto max-w-3xl text-center">
+          <p class="section-label">What I Solve</p>
+          <h2 class="mt-5 text-4xl font-semibold tracking-[-0.04em] text-graphite md:text-5xl">
+            把模糊、發散與卡住的狀態，整理成可以往前走的路徑。
+          </h2>
+        </div>
+
+        <div class="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div class="fade-up rounded-3xl bg-parchment/50 p-6 ring-1 ring-mist/15">有創意，但難以產品化</div>
+          <div class="fade-up rounded-3xl bg-parchment/50 p-6 ring-1 ring-mist/15">有技術，但缺乏體驗設計</div>
+          <div class="fade-up rounded-3xl bg-parchment/50 p-6 ring-1 ring-mist/15">有需求，但無法清楚定義</div>
+          <div class="fade-up rounded-3xl bg-parchment/50 p-6 ring-1 ring-mist/15">功能過度發散，團隊溝通成本高</div>
+        </div>
+
+        <div class="fade-up mt-8 rounded-[2rem] bg-parchment/55 p-8 shadow-soft ring-1 ring-mist/15 md:p-10">
+          <p class="text-lg leading-8 text-slategreen/85">
+            我不只理解產品，也理解創意內容、教育現場與技術落地之間的縫隙。
+            曾參與獲 HolonIQ Taiwan EdTech 50、金鼎獎相關肯定，並受邀參加日本 EDIX 科技教育展的產品推動與展示工作。
+            具備 PMP 專案管理能力與 GA4 數據分析基礎，能同時從策略、體驗、執行與成效角度思考問題。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Services -->
+    <section id="services" class="px-5 py-24 md:px-8">
+      <div class="mx-auto max-w-7xl">
+        <div class="fade-up mb-14 max-w-3xl">
+          <p class="section-label">Services</p>
+          <h2 class="mt-5 text-4xl font-semibold tracking-[-0.04em] text-graphite md:text-5xl">
+            服務項目
+          </h2>
+          <p class="mt-6 text-lg leading-8 text-slategreen/80">
+            從產品規劃、流程優化到團隊統籌，協助創新團隊把可貴的想法變成可以被驗證的成果。
+          </p>
+        </div>
+
+        <div class="grid gap-6 md:grid-cols-2">
+          <article class="fade-up premium-card rounded-[2rem] p-8">
+            <p class="mb-5 text-3xl">◌</p>
+            <h3 class="text-2xl font-semibold text-graphite">產品與流程規劃</h3>
+            <p class="mt-5 leading-8 text-slategreen/80">
+              具備設計背景的跨域 PM，擅長在資源有限、結構模糊的環境裡，從零建立可以實際運作的產品與流程機制。
+              過去十年橫跨 UI/UX 設計、AI 資料標註專案管理、EdTech 產品開發，累積完整執行經驗。
+            </p>
+          </article>
+
+          <article class="fade-up premium-card rounded-[2rem] p-8">
+            <p class="mb-5 text-3xl">◎</p>
+            <h3 class="text-2xl font-semibold text-graphite">產品規劃</h3>
+            <p class="mt-5 leading-8 text-slategreen/80">
+              具備從 discovery 到 prototype 的完整產品開發能力，曾主導使用者訪談、市場定位分析，並獨立完成多份競賽提案簡報，
+              協助產品入選國際 EdTech 相關榜單。
+            </p>
+          </article>
+
+          <article class="fade-up premium-card rounded-[2rem] p-8">
+            <p class="mb-5 text-3xl">⌁</p>
+            <h3 class="text-2xl font-semibold text-graphite">流程優化</h3>
+            <p class="mt-5 leading-8 text-slategreen/80">
+              曾與跨職能小組系統性重構 AI 資料標註作業流程，使成本降低 60%，且機制持續運行超過四年。
+              同時於組織內從零建立 OKR 體系，並落地執行一年半。
+            </p>
+          </article>
+
+          <article class="fade-up premium-card rounded-[2rem] p-8">
+            <p class="mb-5 text-3xl">✦</p>
+            <h3 class="text-2xl font-semibold text-graphite">團隊與專案統籌</h3>
+            <p class="mt-5 leading-8 text-slategreen/80">
+              具備遠距團隊管理、跨部門協作與人才培育經驗，曾統籌 14 位實習生與 4 位 PM，
+              並建立系統性的培育機制，讓成員能逐步獨立作業。
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cases -->
+    <section id="cases" class="px-5 py-24 md:px-8">
+      <div class="mx-auto max-w-7xl">
+        <div class="fade-up mb-14 flex flex-col justify-between gap-8 md:flex-row md:items-end">
+          <div class="max-w-3xl">
+            <p class="section-label">Selected Work</p>
+            <h2 class="mt-5 text-4xl font-semibold tracking-[-0.04em] text-graphite md:text-5xl">
+              實戰案例
+            </h2>
+          </div>
+          <p class="max-w-md leading-7 text-slategreen/75">
+            這些不是漂亮名詞的堆疊，而是從需求、限制、團隊協作到市場溝通之間，實際推進過的現場。
+          </p>
+        </div>
+
+        <div class="grid gap-6 lg:grid-cols-2">
+          <article class="fade-up premium-card rounded-[2rem] p-8">
+            <div class="mb-8 flex items-start justify-between gap-4">
+              <h3 class="text-2xl font-semibold text-graphite">童畫童話｜AR 教育互動產品</h3>
+              <span class="rounded-full bg-mist/10 px-4 py-2 text-xs font-semibold text-mist">01</span>
+            </div>
+            <p class="leading-8 text-slategreen/80">
+              擔任產品經理，參與產品策略、UI/UX、互動流程、使用者體驗設計與跨部門協作，
+              協助兒童將自己的繪畫角色轉化為 AR 故事體驗。
+            </p>
+            <div class="mt-6 flex flex-wrap gap-2">
+              <span class="rounded-full bg-parchment/60 px-3 py-2 text-xs text-slategreen">EdTech</span>
+              <span class="rounded-full bg-parchment/60 px-3 py-2 text-xs text-slategreen">AR</span>
+              <span class="rounded-full bg-parchment/60 px-3 py-2 text-xs text-slategreen">Product Strategy</span>
+              <span class="rounded-full bg-parchment/60 px-3 py-2 text-xs text-slategreen">UX Design</span>
+            </div>
+          </article>
+
+          <article class="fade-up premium-card rounded-[2rem] p-8">
+            <div class="mb-8 flex items-start justify-between gap-4">
+              <h3 class="text-2xl font-semibold text-graphite">AI 資料標註流程重構</h3>
+              <span class="rounded-full bg-mist/10 px-4 py-2 text-xs font-semibold text-mist">02</span>
+            </div>
+            <p class="leading-8 text-slategreen/80">
+              與跨職能團隊重構 AI 資料標註作業流程，降低營運成本，建立可長期運行的協作機制。
+            </p>
+            <div class="mt-6 flex flex-wrap gap-2">
+              <span class="rounded-full bg-parchment/60 px-3 py-2 text-xs text-slategreen">AI Workflow</span>
+              <span class="rounded-full bg-parchment/60 px-3 py-2 text-xs text-slategreen">Process Design</span>
+              <span class="rounded-full bg-parchment/60 px-3 py-2 text-xs text-slategreen">PM</span>
+              <span class="rounded-full bg-parchment/60 px-3 py-2 text-xs text-slategreen">Operations</span>
+            </div>
+          </article>
+
+          <article class="fade-up premium-card rounded-[2rem] p-8">
+            <div class="mb-8 flex items-start justify-between gap-4">
+              <h3 class="text-2xl font-semibold text-graphite">政府補助與競賽提案</h3>
+              <span class="rounded-full bg-mist/10 px-4 py-2 text-xs font-semibold text-mist">03</span>
+            </div>
+            <p class="leading-8 text-slategreen/80">
+              協助產品與團隊整理市場定位、產品價值、商業模式與簡報敘事，
+              將複雜內容轉化成具說服力的提案材料。
+            </p>
+            <div class="mt-6 flex flex-wrap gap-2">
+              <span class="rounded-full bg-parchment/60 px-3 py-2 text-xs text-slategreen">Proposal</span>
+              <span class="rounded-full bg-parchment/60 px-3 py-2 text-xs text-slategreen">Storytelling</span>
+              <span class="rounded-full bg-parchment/60 px-3 py-2 text-xs text-slategreen">Business Strategy</span>
+            </div>
+          </article>
+
+          <article class="fade-up premium-card rounded-[2rem] p-8">
+            <div class="mb-8 flex items-start justify-between gap-4">
+              <h3 class="text-2xl font-semibold text-graphite">教育科技展會與品牌展示</h3>
+              <span class="rounded-full bg-mist/10 px-4 py-2 text-xs font-semibold text-mist">04</span>
+            </div>
+            <p class="leading-8 text-slategreen/80">
+              參與產品展示、場域應用規劃與對外溝通，協助創新產品被市場、教育單位與合作夥伴理解。
+            </p>
+            <div class="mt-6 flex flex-wrap gap-2">
+              <span class="rounded-full bg-parchment/60 px-3 py-2 text-xs text-slategreen">Exhibition</span>
+              <span class="rounded-full bg-parchment/60 px-3 py-2 text-xs text-slategreen">Product Demo</span>
+              <span class="rounded-full bg-parchment/60 px-3 py-2 text-xs text-slategreen">Market Communication</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Beyond Product -->
+    <section id="beyond" class="px-5 py-24 md:px-8">
+      <div class="mx-auto max-w-7xl">
+        <div class="paper-texture fade-up overflow-hidden rounded-[2.5rem] border border-mist/15 p-8 shadow-soft md:p-12">
+          <div class="grid gap-12 lg:grid-cols-[.9fr_1.1fr] lg:items-center">
+            <div>
+              <p class="section-label">Beyond Product</p>
+              <h2 class="mt-5 text-4xl font-semibold tracking-[-0.04em] text-graphite md:text-5xl">
+                理性之外，仍保留觀察生活的手感。
+              </h2>
+              <p class="mt-7 text-lg leading-8 text-slategreen/82">
+                設計背景讓我在產品決策中，更在意使用者的感受、細節與情境。
+                我曾擔任水彩老師 3 年，也喜歡透過水彩與速寫觀察生活。
+              </p>
+              <p class="mt-5 text-lg leading-8 text-slategreen/82">
+                對我來說，繪畫不是逃離產品工作，而是一種訓練：
+                學會看見結構、留白、節奏，以及那些不容易被數據直接說出的感受。
+              </p>
+            </div>
+
+            <div class="relative min-h-[360px] rounded-[2rem] bg-parchment/45 p-6 ring-1 ring-mist/15">
+              <div class="absolute left-10 top-10 h-40 w-56 rounded-[48%_52%_49%_51%] bg-milk/30 blur-xl"></div>
+              <div class="absolute bottom-12 right-10 h-44 w-44 rounded-full bg-mist/20 blur-2xl"></div>
+
+              <div class="relative h-full rounded-[1.5rem] border border-mist/10 bg-parchment/70 p-7">
+                <div class="mb-8 h-32 rounded-[1.4rem] bg-gradient-to-br from-milk/25 via-parchment/40 to-mist/20 ring-1 ring-parchment/70"></div>
+                <div class="space-y-4">
+                  <div class="h-3 w-3/4 rounded-full bg-mist/20"></div>
+                  <div class="h-3 w-1/2 rounded-full bg-milk/35"></div>
+                  <div class="h-3 w-2/3 rounded-full bg-rust/18"></div>
+                </div>
+
+                <div class="mt-10 grid grid-cols-3 gap-3 text-center text-sm text-slategreen/80">
+                  <div class="rounded-2xl bg-parchment/55 p-4">水彩</div>
+                  <div class="rounded-2xl bg-parchment/55 p-4">速寫</div>
+                  <div class="rounded-2xl bg-parchment/55 p-4">觀察</div>
+                </div>
+
+                <svg class="absolute bottom-7 right-7 h-24 w-24 text-mist/30" viewBox="0 0 120 120" fill="none">
+                  <path d="M18 78C39 35 60 96 92 34" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+                  <path d="M26 90C54 45 70 105 106 48" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Core Works -->
+    <section id="core-works" class="px-5 py-24 md:px-8">
+      <div class="mx-auto max-w-7xl">
+        <div class="fade-up mb-14 max-w-3xl">
+          <p class="section-label">核心作品</p>
+          <h2 class="mt-5 text-4xl font-semibold tracking-[-0.04em] text-graphite md:text-5xl">
+            代表作品
+          </h2>
+          <p class="mt-6 text-lg leading-8 text-slategreen/80">
+            這些案例展現我在教育科技、AI 標註與互動體驗設計上的實務執行。
+          </p>
+        </div>
+
+        <div class="grid gap-6 lg:grid-cols-3">
+          <article class="fade-up premium-card rounded-[2rem] p-8">
+            <div class="flex items-center gap-4">
+              <div class="flex h-14 w-14 items-center justify-center rounded-3xl bg-mist/10 text-mist">
+                <i class="fa-solid fa-palette text-xl"></i>
+              </div>
+              <div>
+                <h3 class="text-2xl font-semibold text-graphite">童畫童話-劇場設計師</h3>
+                <a href="https://courses.taiwanmds.com/product/information?p=02c0c7b9ec7b11f0b3480242ac110002" target="_blank" rel="noopener" class="mt-2 inline-flex text-sm font-semibold text-mist hover:text-slategreen">
+                  檢視連結 <i class="fa-solid fa-arrow-up-right-from-square ml-2"></i>
+                </a>
+              </div>
+            </div>
+            <p class="mt-6 leading-7 text-slategreen/82">
+              結合 AR 與手繪角色，讓你的孩子成為故事的創作者。
+            </p>
+          </article>
+
+          <article class="fade-up premium-card rounded-[2rem] p-8">
+            <div class="flex items-center gap-4">
+              <div class="flex h-14 w-14 items-center justify-center rounded-3xl bg-mist/10 text-mist">
+                <i class="fa-solid fa-brain text-xl"></i>
+              </div>
+              <div>
+                <h3 class="text-2xl font-semibold text-graphite">百萬 AI 模型資料標註專案</h3>
+                <a href="https://judgai.com/" target="_blank" rel="noopener" class="mt-2 inline-flex text-sm font-semibold text-mist hover:text-slategreen">
+                  檢視連結 <i class="fa-solid fa-arrow-up-right-from-square ml-2"></i>
+                </a>
+              </div>
+            </div>
+            <p class="mt-6 leading-7 text-slategreen/82">
+              定義困難標註原則、帶領40名遠距身障標註師執行標註，完成近5百萬筆標註資料。
+            </p>
+          </article>
+
+          <article class="fade-up premium-card rounded-[2rem] p-8">
+            <div class="flex items-center gap-4">
+              <div class="flex h-14 w-14 items-center justify-center rounded-3xl bg-mist/10 text-mist">
+                <i class="fa-solid fa-tablet-screen-button text-xl"></i>
+              </div>
+              <div>
+                <h3 class="text-2xl font-semibold text-graphite">泰國小學智慧教育平板 UI/UX 設計</h3>
+                <a href="https://judgai.com/saymind" target="_blank" rel="noopener" class="mt-2 inline-flex text-sm font-semibold text-mist hover:text-slategreen">
+                  檢視連結 <i class="fa-solid fa-arrow-up-right-from-square ml-2"></i>
+                </a>
+              </div>
+            </div>
+            <p class="mt-6 leading-7 text-slategreen/82">
+              負責繪製平板互動介面 wireframe、與前後端工程師、視覺、QA工程師協作，共同完成。
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Social Dependencies -->
+    <section id="social-dependencies" class="px-5 py-24 md:px-8">
+      <div class="mx-auto max-w-7xl">
+        <div class="fade-up mb-12 max-w-3xl">
+          <p class="section-label">外部依賴庫</p>
+          <h2 class="mt-5 text-4xl font-semibold tracking-[-0.04em] text-graphite md:text-5xl">
+            多元社群與聯絡方式
+          </h2>
+          <p class="mt-6 text-lg leading-8 text-slategreen/80">
+            這裡展示我常用的社群連結，讓合作與溝通更直接。
+          </p>
+        </div>
+
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <a href="https://line.me/R/ti/p/%40momiji_chen" target="_blank" rel="noopener" class="fade-up flex items-center gap-4 rounded-[1.75rem] border border-mist/15 bg-parchment/70 p-6 text-slategreen transition hover:border-mist hover:bg-mist/10">
+            <div class="flex h-14 w-14 items-center justify-center rounded-3xl bg-mist/10 text-mist">
+              <i class="fa-brands fa-line text-2xl"></i>
+            </div>
+            <div>
+              <p class="text-sm font-semibold text-graphite">LINE</p>
+              <p class="mt-1 text-sm text-slategreen/80">@momiji_chen</p>
+            </div>
+          </a>
+
+          <a href="https://www.facebook.com/momiji.chen" target="_blank" rel="noopener" class="fade-up flex items-center gap-4 rounded-[1.75rem] border border-mist/15 bg-parchment/70 p-6 text-slategreen transition hover:border-mist hover:bg-mist/10">
+            <div class="flex h-14 w-14 items-center justify-center rounded-3xl bg-mist/10 text-mist">
+              <i class="fa-brands fa-facebook-f text-2xl"></i>
+            </div>
+            <div>
+              <p class="text-sm font-semibold text-graphite">Facebook</p>
+              <p class="mt-1 text-sm text-slategreen/80">momiji.chen</p>
+            </div>
+          </a>
+
+          <a href="https://www.linkedin.com/in/momiji/" target="_blank" rel="noopener" class="fade-up flex items-center gap-4 rounded-[1.75rem] border border-mist/15 bg-parchment/70 p-6 text-slategreen transition hover:border-mist hover:bg-mist/10">
+            <div class="flex h-14 w-14 items-center justify-center rounded-3xl bg-mist/10 text-mist">
+              <i class="fa-brands fa-linkedin-in text-2xl"></i>
+            </div>
+            <div>
+              <p class="text-sm font-semibold text-graphite">LinkedIn</p>
+              <p class="mt-1 text-sm text-slategreen/80">momiji</p>
+            </div>
+          </a>
+
+          <a href="https://github.com/momiji_chen" target="_blank" rel="noopener" class="fade-up flex items-center gap-4 rounded-[1.75rem] border border-mist/15 bg-parchment/70 p-6 text-slategreen transition hover:border-mist hover:bg-mist/10">
+            <div class="flex h-14 w-14 items-center justify-center rounded-3xl bg-mist/10 text-mist">
+              <i class="fa-brands fa-github text-2xl"></i>
+            </div>
+            <div>
+              <p class="text-sm font-semibold text-graphite">GitHub</p>
+              <p class="mt-1 text-sm text-slategreen/80">momiji_chen</p>
+            </div>
+          </a>
+        </div>
+
+        <div class="fade-up mt-12 rounded-[2rem] bg-parchment/60 p-8 shadow-soft ring-1 ring-mist/15">
+          <p class="section-label">聯絡表單</p>
+          <h3 class="mt-4 text-3xl font-semibold tracking-[-0.04em] text-graphite">填寫需求表單</h3>
+          <p class="mt-4 max-w-2xl leading-8 text-slategreen/80">
+            請透過表單描述你的專案目標與需求，讓我快速掌握合作方向。
+          </p>
+          <a href="https://forms.gle/GS6J3boBFVqmbJfu8" target="_blank" rel="noopener" class="cta-button mt-8 inline-flex rounded-full px-8 py-4 text-sm font-semibold">
+            前往 Google Form
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Consultation CTA -->
+    <section id="consult" class="px-5 py-24 md:px-8">
+      <div class="mx-auto max-w-5xl">
+        <div class="fade-up relative overflow-hidden rounded-[2.5rem] bg-parchment/60 p-8 text-center shadow-glass ring-1 ring-mist/15 md:p-14">
+          <div class="absolute -left-24 -top-24 h-64 w-64 rounded-full bg-mist/15 blur-3xl"></div>
+          <div class="absolute -bottom-24 -right-24 h-64 w-64 rounded-full bg-milk/25 blur-3xl"></div>
+
+          <div class="relative">
+            <p class="section-label">Consultation</p>
+            <h2 class="mt-5 text-4xl font-semibold tracking-[-0.04em] text-graphite md:text-6xl">
+              Have an idea that needs to become real?
+            </h2>
+            <p class="mx-auto mt-7 max-w-2xl text-lg leading-8 text-slategreen/80">
+              Let’s turn unclear ideas into structured product directions, practical workflows,
+              and meaningful user experiences.
+            </p>
+            <a href="https://calendar.app.google/4akmDj5Bpy3jWL1q6" target="_blank" rel="noopener"
+               class="cta-button mt-10 inline-flex rounded-full px-8 py-4 text-sm font-semibold">
+              <span class="default-text">Book a Consultation</span>
+              <span class="hover-text">Status: Ready to Connect</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="px-5 pb-10 md:px-8">
+    <div class="mx-auto flex max-w-7xl flex-col justify-between gap-6 border-t border-mist/15 pt-8 text-sm text-slategreen/70 md:flex-row">
+      <p>© <span id="year"></span> Chen Yu-Shu. AI Product · EdTech · Experience Design.</p>
+      <p>Designed with clarity, structure, and a little watercolor patience.</p>
+    </div>
+  </footer>
+
+  <script>
+    // Mobile navigation
+    const menuBtn = document.getElementById('menuBtn');
+    const mobileNav = document.getElementById('mobileNav');
+    const mobileLinks = document.querySelectorAll('.mobile-link');
+
+    menuBtn.addEventListener('click', () => {
+      mobileNav.classList.toggle('hidden');
+    });
+
+    mobileLinks.forEach(link => {
+      link.addEventListener('click', () => mobileNav.classList.add('hidden'));
+    });
+
+    // Typewriter effect
+    const typeTarget = document.getElementById('typewriter');
+    const typeText = 'To Make each day Count';
+    let typeIndex = 0;
+
+    function typeWriter() {
+      if (typeIndex <= typeText.length) {
+        typeTarget.textContent = typeText.slice(0, typeIndex);
+        typeIndex++;
+        setTimeout(typeWriter, 78);
+      }
+    }
+    window.addEventListener('load', typeWriter);
+
+    // Fade-in on scroll
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+        }
+      });
+    }, { threshold: 0.16 });
+
+    document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+    // Footer year
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // Soft AI network canvas background
+    const canvas = document.getElementById('networkCanvas');
+    const ctx = canvas.getContext('2d');
+    let width, height, particles;
+
+    function resizeCanvas() {
+      width = canvas.width = window.innerWidth * window.devicePixelRatio;
+      height = canvas.height = window.innerHeight * window.devicePixelRatio;
+      canvas.style.width = window.innerWidth + 'px';
+      canvas.style.height = window.innerHeight + 'px';
+      ctx.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0);
+      createParticles();
+    }
+
+    function createParticles() {
+      const count = Math.min(72, Math.floor(window.innerWidth / 18));
+      particles = Array.from({ length: count }, () => ({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        vx: (Math.random() - 0.5) * 0.22,
+        vy: (Math.random() - 0.5) * 0.22,
+        r: Math.random() * 1.8 + 0.8
+      }));
+    }
+
+    function drawNetwork() {
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+      particles.forEach((p, i) => {
+        p.x += p.vx;
+        p.y += p.vy;
+
+        if (p.x < 0 || p.x > window.innerWidth) p.vx *= -1;
+        if (p.y < 0 || p.y > window.innerHeight) p.vy *= -1;
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(107, 143, 113, 0.38)';
+        ctx.fill();
+
+        for (let j = i + 1; j < particles.length; j++) {
+          const q = particles[j];
+          const dx = p.x - q.x;
+          const dy = p.y - q.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+
+          if (dist < 135) {
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(q.x, q.y);
+            ctx.strokeStyle = `rgba(107, 143, 113, ${0.13 * (1 - dist / 135)})`;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+        }
+      });
+
+      requestAnimationFrame(drawNetwork);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+    drawNetwork();
+  </script>
+</body>
+</html>
