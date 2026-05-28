@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026：紙上的清晨 — 靈魂藍圖掃描儀</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2d3436;
+            --accent: #74ebd5;
+            --gray-light: #f8f9fa;
+        }
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #ffffff;
+            color: var(--primary);
+            overflow-x: hidden;
+        }
+        .serif { font-family: 'Noto Serif TC', serif; }
+        .watercolor-bg {
+            background: 
+                radial-gradient(circle at 0% 0%, rgba(116, 235, 213, 0.03) 0%, transparent 40%),
+                radial-gradient(circle at 100% 100%, rgba(172, 182, 229, 0.03) 0%, transparent 40%);
+        }
+        .fade-in { animation: fadeIn 0.8s ease-out forwards; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .option-btn {
+            border-bottom: 1px solid #eee;
+            transition: all 0.3s ease;
+        }
+        .option-btn:hover {
+            background-color: var(--gray-light);
+            padding-left: 1.5rem;
+            color: #000;
+        }
+        /* 放大雷達圖容器，並加上響應式尺寸調整 */
+        .chart-container {
+            position: relative;
+            width: 360px;
+            height: 360px;
+            max-width: 100%;
+        }
+        @media (max-width: 400px) {
+            .chart-container {
+                width: 300px;
+                height: 300px;
+            }
+        }
+        .ai-loading-spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(0,0,0,.05);
+            border-radius: 50%;
+            border-top-color: var(--accent);
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="min-h-screen watercolor-bg selection:bg-teal-100">
+
+    <!-- Start Screen -->
+    <div id="start-screen" class="min-h-screen flex flex-col items-center justify-center p-6 text-center space-y-12 fade-in">
+        <div class="space-y-4">
+            <h2 class="text-xs tracking-[0.5em] text-gray-400 uppercase font-bold">2026 Scenography Scan</h2>
+            <h1 class="text-6xl md:text-8xl font-bold serif text-gray-900 tracking-tighter">紙上的清晨</h1>
+            <p class="text-gray-400 font-light text-base md:text-lg italic tracking-widest px-4">「在晨光透入之前，捕捉你未來的感性參數」</p>
+        </div>
+        <button onclick="startQuiz()" class="px-14 py-4 bg-gray-900 text-white rounded-full text-xs font-bold tracking-[0.2em] hover:scale-105 transition-transform uppercase">
+            Start Scanning
+        </button>
+    </div>
+
+    <!-- Quiz Screen -->
+    <div id="quiz-screen" class="hidden min-h-screen flex flex-col items-center justify-center p-6 max-w-2xl mx-auto fade-in">
+        <div class="w-full space-y-16">
+            <div class="space-y-4">
+                <div class="flex justify-between items-end border-b border-gray-100 pb-4">
+                    <span id="question-number" class="text-[10px] font-bold text-gray-400 tracking-widest uppercase">Stage 01</span>
+                    <div class="h-1 w-24 bg-gray-100 rounded-full overflow-hidden">
+                        <div id="progress-bar" class="h-full bg-teal-400 transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+                <h3 id="question-text" class="text-3xl md:text-4xl font-medium serif text-gray-800 leading-tight"></h3>
+            </div>
+            <div id="options-container" class="flex flex-col">
+                <!-- Options injected by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Result Screen -->
+    <div id="result-screen" class="hidden max-w-6xl mx-auto px-6 py-20 fade-in">
+        
+        <!-- Result Header -->
+        <header class="pb-16 mb-16 space-y-4">
+            <span class="text-xs font-bold text-teal-500 uppercase tracking-widest">2026 Archetype Report</span>
+            <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
+                <h1 id="result-title" class="text-6xl md:text-8xl font-bold serif text-gray-900 tracking-tighter"></h1>
+                <p id="result-subtitle" class="text-xl md:text-2xl text-gray-400 serif italic pb-2"></p>
+            </div>
+        </header>
+
+        <!-- Result Content Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-16 items-start">
+            
+            <!-- Left: Stats & Radar -->
+            <div class="lg:col-span-5 space-y-12">
+                <div class="space-y-8">
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-xs font-bold text-gray-900 uppercase tracking-widest">靈魂參數分析</h4>
+                        <div class="flex-1 h-[1px] bg-gray-100 ml-4"></div>
+                    </div>
+                    
+                    <div class="flex flex-col items-center gap-10">
+                        <div class="chart-container">
+                            <canvas id="radarChart"></canvas>
+                        </div>
+                        <div class="w-full space-y-4">
+                            <div class="parameter-item flex justify-between items-center text-xs">
+                                <span class="font-bold text-gray-500 uppercase tracking-tighter">節奏 Rhythm</span>
+                                <span id="score-r" class="font-bold text-gray-800">0%</span>
+                            </div>
+                            <div class="parameter-item flex justify-between items-center text-xs">
+                                <span class="font-bold text-gray-500 uppercase tracking-tighter">存在 Existential</span>
+                                <span id="score-e" class="font-bold text-gray-800">0%</span>
+                            </div>
+                            <div class="parameter-item flex justify-between items-center text-xs">
+                                <span class="font-bold text-gray-500 uppercase tracking-tighter">冒險 Adventure</span>
+                                <span id="score-a" class="font-bold text-gray-800">0%</span>
+                            </div>
+                            <div class="parameter-item flex justify-between items-center text-xs">
+                                <span class="font-bold text-gray-500 uppercase tracking-tighter">渴望 Longing</span>
+                                <span id="score-l" class="font-bold text-gray-800">0%</span>
+                            </div>
+                            <div class="parameter-item flex justify-between items-center text-xs">
+                                <span class="font-bold text-gray-500 uppercase tracking-tighter">投射 Projection</span>
+                                <span id="score-p" class="font-bold text-gray-800">0%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Image Generation Section -->
+                <div id="ai-image-section" class="space-y-6 pt-10">
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-xs font-bold text-gray-900 uppercase tracking-widest">未來意象渲染</h4>
+                        <button onclick="generateFutureImage()" class="text-[9px] font-bold text-teal-600 uppercase tracking-widest hover:text-teal-800 transition-colors">
+                            Regenerate ✨
+                        </button>
+                    </div>
+                    <div id="ai-image-container" class="aspect-square bg-gray-50 rounded-3xl flex flex-col items-center justify-center border border-dashed border-gray-200 overflow-hidden relative group">
+                        <div id="ai-image-loader" class="flex flex-col items-center space-y-3">
+                            <div class="ai-loading-spinner scale-150 mb-2"></div>
+                            <p class="text-gray-300 text-[10px] tracking-widest uppercase">Rendering Scene...</p>
+                        </div>
+                        <div id="generated-image-overlay" class="absolute inset-0 hidden">
+                           <img id="generated-image" class="w-full h-full object-cover transition-opacity duration-1000 opacity-0" src="" alt="AI Generated Future" onload="this.classList.add('opacity-100')">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Description & AI Interpretation -->
+            <div class="lg:col-span-7 space-y-16">
+                <section class="space-y-8">
+                    <h4 class="text-xs font-bold text-gray-400 uppercase tracking-widest border-b border-gray-50 pb-4">生命景觀渲染報告</h4>
+                    <p id="result-description" class="text-xl md:text-2xl text-gray-600 leading-relaxed text-justify serif font-light"></p>
+                </section>
+
+                <!-- AI Interpretation Section -->
+                <section id="ai-interpretation-section" class="space-y-8 p-10 bg-gray-50 rounded-[3rem] border border-gray-100 relative">
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-xs font-bold text-teal-600 uppercase tracking-widest flex items-center">
+                            <span class="w-2 h-2 bg-teal-400 rounded-full mr-3"></span> AI 藍圖導讀
+                        </h4>
+                        <button onclick="interpretBlueprint()" id="btn-re-interpret" class="hidden text-[9px] font-bold text-teal-600 uppercase tracking-widest hover:text-teal-800">
+                            Regenerate ✨
+                        </button>
+                    </div>
+                    <div id="ai-text-content" class="text-lg text-gray-500 leading-relaxed text-justify serif italic font-light">
+                        <div class="flex items-center space-x-3">
+                            <div class="ai-loading-spinner"></div>
+                            <span class="text-sm tracking-widest uppercase">Connecting to stars...</span>
+                        </div>
+                    </div>
+                </section>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+                    <div class="space-y-6">
+                        <h5 class="text-xs font-bold text-gray-900 uppercase tracking-widest flex items-center">
+                            <span class="w-2 h-2 bg-teal-400 rounded-full mr-3"></span> 成長跨越建議
+                        </h5>
+                        <p id="result-advice" class="text-sm text-gray-500 leading-relaxed font-light"></p>
+                    </div>
+                    <div class="space-y-6">
+                        <h5 class="text-xs font-bold text-gray-900 uppercase tracking-widest flex items-center">
+                            <span class="w-2 h-2 bg-gray-900 rounded-full mr-3"></span> 未來輔助工具
+                        </h5>
+                        <p id="result-tool" class="text-sm text-gray-500 leading-relaxed font-light italic"></p>
+                    </div>
+                </div>
+
+                <div class="pt-16 border-t border-gray-50 flex justify-between items-center">
+                    <button onclick="location.reload()" class="text-[10px] text-gray-300 hover:text-gray-900 transition-colors tracking-[0.3em] uppercase font-bold">
+                        Re-scan Another Future
+                    </button>
+                    <span class="text-[9px] text-gray-300 serif">© 2026 Morning on Paper</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const apiKey = ""; 
+
+        async function callGemini(payload, model = "gemini-2.5-flash-preview-09-2025") {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+            for (let i = 0; i < 5; i++) {
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    return await response.json();
+                } catch (e) {
+                    if (i === 4) throw e;
+                    await new Promise(resolve => setTimeout(resolve, Math.pow(2, i) * 1000));
+                }
+            }
+        }
+
+        async function callImagen(prompt) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/imagen-4.0-generate-001:predict?key=${apiKey}`;
+            const payload = {
+                instances: [{ prompt: prompt }],
+                parameters: { sampleCount: 1 }
+            };
+            for (let i = 0; i < 5; i++) {
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    return await response.json();
+                } catch (e) {
+                    if (i === 4) throw e;
+                    await new Promise(resolve => setTimeout(resolve, Math.pow(2, i) * 1000));
+                }
+            }
+        }
+
+        // Questions using gender-neutral "你"
+        const questions = [
+            { text: "你發現自己的影子變成了一種液體，正緩緩流向牆角的一個縫隙，你會：", options: [
+                { text: "拿一個瓶子試圖把它裝起來", dim: "projection", score: 1 },
+                { text: "拿相機拍下它流動的形狀", dim: "projection", score: 2 },
+                { text: "用腳踩住它，看它會不會滲出來", dim: "projection", score: 3 },
+                { text: "索性躺下，讓自己也變成液體流進去", dim: "projection", score: 4 }
+            ]},
+            { text: "一個陌生人遞給你一顆像石頭的果實，說這能換掉你的一種「天生本能」，你換掉的是：", options: [
+                { text: "飢餓感", dim: "longing", score: 1 },
+                { text: "對溫度的敏感度", dim: "longing", score: 2 },
+                { text: "對地心引力的感知（身體變輕）", dim: "longing", score: 3 },
+                { text: "「必須完成某事」的衝動", dim: "longing", score: 4 }
+            ]},
+            { text: "你在森林中看到一棵樹，掛滿了各式各樣的「門把」，你直覺會轉動哪一個？", options: [
+                { text: "沉重、像銀行保險箱的旋鈕", dim: "adventure", score: 1 },
+                { text: "與樹皮融為一體的木質把手", dim: "adventure", score: 2 },
+                { text: "鑲嵌著彩色碎玻璃的握把", dim: "adventure", score: 3 },
+                { text: "懸浮在半空中的透明感應器", dim: "adventure", score: 4 }
+            ]},
+            { text: "牆上有一張沒有音符的樂譜，只有一連串的「動詞」，你從哪一個開始唱？", options: [
+                { text: "挖掘", dim: "rhythm", score: 1 },
+                { text: "滲透", dim: "rhythm", score: 2 },
+                { text: "漂浮", dim: "rhythm", score: 3 },
+                { text: "燃燒", dim: "rhythm", score: 4 }
+            ]},
+            { text: "你來到一個只有「清晨 5 點」的小鎮，你最想加入居民做的哪件事？", options: [
+                { text: "在薄霧中擦拭街燈", dim: "rhythm", score: 1 },
+                { text: "在街道上用粉筆畫出消失的地圖", dim: "rhythm", score: 2 },
+                { text: "站在屋頂聽風經過煙囪的聲音", dim: "rhythm", score: 3 },
+                { text: "隨機交換彼此昨晚沒做完的夢", dim: "rhythm", score: 4 }
+            ]},
+            { text: "如果你可以擁有一隻不屬於這個世界的寵物，你希望牠：", options: [
+                { text: "像機械甲蟲，幫你修補裂開的磁磚", dim: "existential", score: 1 },
+                { text: "像螢火蟲，在你說實話時發亮", dim: "existential", score: 2 },
+                { text: "像影子，危險時會拉你一把", dim: "existential", score: 3 },
+                { text: "像雲一樣，可以載你穿過牆壁", dim: "existential", score: 4 }
+            ]},
+            { text: "你在海邊撿到一個瓶子，裝的是某個人的「某個午後」，打開後你聞到了：", options: [
+                { text: "老舊圖書館的紙張粉塵味", dim: "longing", score: 1 },
+                { text: "剛烤好的麵包與鹹鹹的海風", dim: "longing", score: 2 },
+                { text: "剛割過的草皮味與雷雨後的泥土香", dim: "longing", score: 3 },
+                { text: "燒焦的電線與薄荷的混合味", dim: "longing", score: 4 }
+            ]},
+            { text: "你參與了「維度拍賣會」，最後剩下四樣東西，你選一個帶走：", options: [
+                { text: "能讓所有「人造物」看起來像植物的藥水", dim: "adventure", score: 1 },
+                { text: "一捲拍到了「未來 10 秒鐘」的底片", dim: "adventure", score: 2 },
+                { text: "能割開聲音、看見音頻形狀的剪刀", dim: "adventure", score: 3 },
+                { text: "讓你「同時出現在兩個地方」的時鐘", dim: "adventure", score: 4 }
+            ]},
+            { text: "走在一條永無止盡的樓梯上，牆上寫著：「下一個轉角遇見遺憾」，你會：", options: [
+                { text: "整理衣服，準備好對話的開頭", dim: "rhythm", score: 1 },
+                { text: "停下來，坐在樓梯上等它過來", dim: "rhythm", score: 2 },
+                { text: "閉上眼睛，試著向後走", dim: "rhythm", score: 3 },
+                { text: "加快腳步，看看它到底長什麼樣子", dim: "rhythm", score: 4 }
+            ]},
+            { text: "如果你明年必須生活在一個「吉卜力式」的神祕建築裡，你選：", options: [
+                { text: "靠地熱驅動的精緻火山工房", dim: "existential", score: 1 },
+                { text: "透過玻璃窗看魚群穿梭的湖底書齋", dim: "existential", score: 2 },
+                { text: "藏在樹洞裡有無數旋轉樓梯的圖書館", dim: "existential", score: 3 },
+                { text: "沒有固定座標的空中堡壘", dim: "existential", score: 4 }
+            ]},
+            { text: "你發現自己的筆尖流出來的是「光束」，你會先畫下什麼？", options: [
+                { text: "一串你的名字，看它們在桌面上閃爍", dim: "projection", score: 1 },
+                { text: "幫你手上的錶畫上新的刻度", dim: "projection", score: 2 },
+                { text: "窗外那棵樹的輪廓，讓它在夜裡燃燒", dim: "projection", score: 3 },
+                { text: "一道只有你看得見的逃生出口", dim: "projection", score: 4 }
+            ]},
+            { text: "你 2026 年底的背影照片，你希望那張照片中的你正在做什麼？", options: [
+                { text: "在人群中大笑，手裡握著厚厚的筆記", dim: "adventure", score: 1 },
+                { text: "正在拆解一個複雜的機械裝置", dim: "adventure", score: 2 },
+                { text: "站在高處，望向一個更遠的城市", dim: "adventure", score: 3 },
+                { text: "獨自一人在小船上，海面平靜如鏡", dim: "adventure", score: 4 }
+            ]},
+            { text: "如果你靈魂的質地可以轉化為一種「物理材質」，你希望那是？", options: [
+                { text: "被打磨極光滑的黑曜石", dim: "existential", score: 1 },
+                { text: "帶有溫度、粗糙感的手工棉紙", dim: "existential", score: 2 },
+                { text: "正在融化但保持形狀的冰晶", dim: "existential", score: 3 },
+                { text: "懸浮在水中的一滴彩色墨水", dim: "existential", score: 4 }
+            ]},
+            { text: "你轉動一個神祕的音樂盒，流出來的不是音樂，而是？", options: [
+                { text: "一段失蹤已久的舊日書信內容", dim: "longing", score: 1 },
+                { text: "一種讓你感到安定的森林氣味", dim: "longing", score: 2 },
+                { text: "某個陌生人正在對未來的你細語", dim: "longing", score: 3 },
+                { text: "一段關於你 2036 年的記憶碎片", dim: "longing", score: 4 }
+            ]},
+            { text: "你在一面奇怪的鏡子前，看到的不是現在的自己，而是？", options: [
+                { text: "一個極其精密且正在自轉的星球", dim: "projection", score: 1 },
+                { text: "一個通往另一個維度的階梯出口", dim: "projection", score: 2 },
+                { text: "一棵正在結出透明果實的古老巨木", dim: "projection", score: 3 },
+                { text: "一個年幼的你，正在對你微笑", dim: "projection", score: 4 }
+            ]}
+        ];
+
+        let currentQuestion = 0;
+        let scores = { rhythm: 0, existential: 0, adventure: 0, longing: 0, projection: 0 };
+        const maxScorePerDim = 3 * 4;
+        let resultData = null;
+
+        function startQuiz() {
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const q = questions[currentQuestion];
+            document.getElementById('question-number').innerText = `Stage ${String(currentQuestion + 1).padStart(2, '0')}`;
+            document.getElementById('question-text').innerText = q.text;
+            document.getElementById('progress-bar').style.width = `${((currentQuestion + 1) / 15) * 100}%`;
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            const shuffledOptions = [...q.options].sort(() => Math.random() - 0.5);
+            shuffledOptions.forEach((opt) => {
+                const btn = document.createElement('button');
+                btn.className = "option-btn w-full py-6 text-left text-gray-400 hover:text-gray-900 transition-all text-lg font-light tracking-wide outline-none";
+                btn.innerText = opt.text;
+                btn.onclick = () => selectOption(opt.dim, opt.score);
+                container.appendChild(btn);
+            });
+        }
+
+        function selectOption(dim, score) {
+            scores[dim] += score;
+            currentQuestion++;
+            if (currentQuestion < questions.length) showQuestion();
+            else showResult();
+        }
+
+        function showResult() {
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            const normalizedData = [
+                Math.round((scores.rhythm / maxScorePerDim) * 100),
+                Math.round((scores.existential / maxScorePerDim) * 100),
+                Math.round((scores.adventure / maxScorePerDim) * 100),
+                Math.round((scores.longing / maxScorePerDim) * 100),
+                Math.round((scores.projection / maxScorePerDim) * 100)
+            ];
+            
+            document.getElementById('score-r').innerText = normalizedData[0] + '%';
+            document.getElementById('score-e').innerText = normalizedData[1] + '%';
+            document.getElementById('score-a').innerText = normalizedData[2] + '%';
+            document.getElementById('score-l').innerText = normalizedData[3] + '%';
+            document.getElementById('score-p').innerText = normalizedData[4] + '%';
+            
+            renderChart(normalizedData);
+            
+            const dimKeys = ['rhythm', 'existential', 'adventure', 'longing', 'projection'];
+            const sorted = dimKeys.map((key, i) => ({key, val: normalizedData[i]})).sort((a, b) => b.val - a.val);
+            const primary = sorted[0].key;
+            
+            // Adjusted archetypes using "你"
+            const archetypes = {
+                rhythm: {
+                    title: "時光的編織者",
+                    subtitle: "Slowly, Intentionally, Effectively.",
+                    desc: "2026 年對你而言，不再是追逐 Deadline 的賽跑，而是一場關於『頻率』的對齊。你開始能看見事情發生的預兆，並選擇在最優雅的時刻介入。你的生活節奏將從數位時鐘轉向『沙漏』，重視過程中的流動感勝過結果。明年你將會拾起某個塵封已久的愛好，並在其中發現全新的創造力。",
+                    advice: "停止優化每一分鐘。當你感到事情失控時，那正是命運在幫你騰出空間。你的影響力將來自於你的從容，而非單純的產出。明年請規劃一段『無目的探索期』。",
+                    tool: "『非線性定時器』：不提供倒數，但會在你好工作過度時，隨機插入一段大自然音頻，引導你進入三分鐘的『感性留白』。"
+                },
+                existential: {
+                    title: "場景設計師",
+                    subtitle: "Not just space, but Soul.",
+                    desc: "明年你的存在型態將發生重大位移。你會發現自己不再執著於單純的功能性，而開始追求意境。你會開始運用跨維度的思考來解決生活或工作中的難題。這張未被命名的頁面，將被你畫上許多具有層次感的場景，吸引那些同樣追求意義的人向你靠攏。",
+                    advice: "跳脫生存與競爭的對立，用『導演/觀眾』的眼光看待你所投入的志業。嘗試觸摸那些有重量的材質（如陶藝、木作），這會幫你在數位時代找回存在的真實感。",
+                    tool: "『情感場景濾鏡 App』：隨手掃描日常角落，AI 會根據當下的光影，配上一句與生活質地相關的哲思語錄，提醒你美感無處不在。"
+                },
+                adventure: {
+                    title: "微光探險家",
+                    subtitle: "Loss is the best navigation.",
+                    desc: "2026 年是你拆解框架的一年。你會遇到一些看起來完全不按牌理出牌的合作或邀請，這些隨機的偏差將帶你走向你從未想像過的職涯高峰。你的勇氣不再是為了贏過誰，而是為了體驗那種雙腳懸空、充滿可能性的自由感。",
+                    advice: "當你感到不確定時，請學著享受那種陌生。明年的關鍵字是『幸運的意外』，請刻意在你的年度計畫中留下 20% 的『絕對失控區』，不設任何指標，只記錄發生的故事。",
+                    tool: "『日常冒險抽籤器』：每天早上抽出一件微小的挑戰，例如：今天用一條從未走過的巷子回家，或是主動與一位不認識的專業人士交流。"
+                },
+                longing: {
+                    title: "內在調律師",
+                    subtitle: "Listening to the silent melody.",
+                    desc: "明年，你會開始找回被專業身分所壓抑的真實渴望。這可能是一次對土地的重新連結，或是對某個社會議題更感性的投入。你不再只是為了完成任務而行動，你開始在產出中注入大量的個人情感。這種發自內心的真誠，反而會讓你的成果擁有一種不可取代的溫潤感。",
+                    advice: "聽從內心深處的微小訊號。減少分析，增加感受。你的直覺現在比邏輯更具備導航功能。考慮參與一場無目的地的靜心之旅，或投入一場與你生命核心價值共鳴的志工行動。",
+                    tool: "『靈魂頻率筆記本』：不記錄待辦清單，只記錄今天哪個瞬間讓你感到『靈魂被共振了』，由 AI 將其轉化為顏色座標，累積成一幅你的心情地圖。"
+                },
+                projection: {
+                    title: "光影捕捉者",
+                    subtitle: "Mapping the light in darkness.",
+                    desc: "2026 年你的自我意識將變得更加輕盈且通透。你會發現自己擁有了一種預見的能力，能比別人早一步察覺環境的轉變。你不再需要用力證明自己，因為你本身展現出的清晰願景就足以吸引對的資源。這張紙上的清晨，將由你親手點亮那道引路的光。",
+                    advice: "學會釋放控制權。相信你所建立的生態圈與夥伴們，能夠承接並豐富你的願景。你只需要負責看見遠方，剩下的細節請交給流動的色彩與時間的推移。",
+                    tool: "『影子預言標籤』：在筆記本或牆面上貼上 AR 標籤，當你寫下恐懼時，透過鏡頭看會轉化為十年後你對這件事的釋懷，讓焦慮在瞬間轉化為智慧。"
+                }
+            };
+            
+            resultData = {
+                archetype: archetypes[primary],
+                scores: normalizedData
+            };
+            
+            document.getElementById('result-title').innerText = resultData.archetype.title;
+            document.getElementById('result-subtitle').innerText = resultData.archetype.subtitle;
+            document.getElementById('result-description').innerText = resultData.archetype.desc;
+            document.getElementById('result-advice').innerText = resultData.archetype.advice;
+            document.getElementById('result-tool').innerText = resultData.archetype.tool;
+
+            // Trigger AI Generation Automatically
+            interpretBlueprint();
+            generateFutureImage();
+        }
+
+        async function interpretBlueprint() {
+            const content = document.getElementById('ai-text-content');
+            const reInterpretBtn = document.getElementById('btn-re-interpret');
+            
+            content.innerHTML = '<div class="flex items-center space-x-3"><div class="ai-loading-spinner"></div><span class="text-sm tracking-widest uppercase">Connecting to stars...</span></div>';
+            content.classList.add('opacity-50');
+            reInterpretBtn.classList.add('hidden');
+
+            const systemPrompt = "你是一位專業的生命設計師與直覺占卜師。你擅長以詩意、智慧且略帶神祕感的口吻，解析個人的心理測驗結果。你的目標是幫助使用者跳脫既有的職場框架，看見生命中意想不到的可能性。請使用繁體中文，避免大陸用語，語氣理性帶有溫暖。";
+            const userQuery = `我的 2026 靈魂原型是「${resultData.archetype.title}」。
+數據權重：節奏感 ${resultData.scores[0]}%、存在型態 ${resultData.scores[1]}%、冒險傾向 ${resultData.scores[2]}%、內在渴望 ${resultData.scores[3]}%、自我投射 ${resultData.scores[4]}%。
+請基於這些數據權重提供一段 250字左右的深度導讀。請探討其中的矛盾與平衡點，給予具前瞻性、能跳脫框架的年度建議。`;
+
+            try {
+                const result = await callGemini({
+                    contents: [{ parts: [{ text: userQuery }] }],
+                    systemInstruction: { parts: [{ text: systemPrompt }] }
+                });
+                
+                const text = result.candidates?.[0]?.content?.parts?.[0]?.text || "星辰暫時沈默，請稍後再試。";
+                content.innerText = text;
+                content.classList.remove('opacity-50', 'italic');
+                reInterpretBtn.classList.remove('hidden');
+            } catch (error) {
+                console.error(error);
+                content.innerText = "在連結靈魂導師的過程中發生了意外，請點擊 Regenerate 重試。";
+                reInterpretBtn.classList.remove('hidden');
+            }
+        }
+
+        async function generateFutureImage() {
+            const container = document.getElementById('ai-image-container');
+            const loader = document.getElementById('ai-image-loader');
+            const imgOverlay = document.getElementById('generated-image-overlay');
+            const imgElement = document.getElementById('generated-image');
+            
+            loader.classList.remove('hidden');
+            imgOverlay.classList.add('hidden');
+            container.classList.add('bg-gray-50');
+
+            const prompt = `A highly artistic watercolor painting in the style of Chihiro Iwasaki and Studio Ghibli, representing the archetype "${resultData.archetype.title}". Visual themes: ethereal morning light, layers of soft pastel colors, symbolic elements of the soul's journey, hope, high aesthetic, gentle and calm atmosphere, high quality digital art.`;
+
+            try {
+                const result = await callImagen(prompt);
+                const imageUrl = `data:image/png;base64,${result.predictions[0].bytesBase64Encoded}`;
+                imgElement.src = imageUrl;
+                imgOverlay.classList.remove('hidden');
+                loader.classList.add('hidden');
+            } catch (error) {
+                console.error(error);
+                container.innerHTML = '<div class="text-[10px] text-red-300 px-10 text-center uppercase tracking-widest">Rendering failed. Click Regenerate above.</div>';
+            }
+        }
+
+        function renderChart(data) {
+            const ctx = document.getElementById('radarChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: [
+                        ['節奏', 'Rhythm'],
+                        ['存在', 'Existential'],
+                        ['冒險', 'Adventure'],
+                        ['渴望', 'Longing'],
+                        ['投射', 'Projection']
+                    ],
+                    datasets: [{
+                        data: data,
+                        backgroundColor: 'rgba(116, 235, 213, 0.15)',
+                        borderColor: '#2d3436',
+                        borderWidth: 1.5,
+                        pointBackgroundColor: '#2d3436',
+                        pointBorderColor: '#ffffff',
+                        pointBorderWidth: 1,
+                        pointRadius: 3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    layout: {
+                        padding: {
+                            left: 45,
+                            right: 45,
+                            top: 25,
+                            bottom: 25
+                        }
+                    },
+                    scales: {
+                        r: {
+                            angleLines: { 
+                                display: true,
+                                color: 'rgba(0,0,0,0.18)',
+                                lineWidth: 1
+                            },
+                            grid: { color: 'rgba(0,0,0,0.08)' },
+                            pointLabels: { 
+                                font: { size: 10, family: 'Noto Sans TC', weight: 'bold' }, 
+                                color: '#4b5563'
+                            },
+                            ticks: { display: false, stepSize: 25 },
+                            suggestedMin: 0,
+                            suggestedMax: 100
+                        }
+                    },
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
