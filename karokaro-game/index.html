@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>卡羅卡羅</title>
+    <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png" />
+    <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
+    <link rel="stylesheet" href="./styles.css?v=20260628-cute-sfx" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <section class="brand">
+          <img class="logo-image" src="./assets/ui-logo.png" alt="卡羅卡羅，可愛熊熊 12 點分牌遊戲" />
+        </section>
+        <section class="round-pill">
+          <span>第</span>
+          <strong id="roundNumber">1</strong>
+          <span>/ 7 局</span>
+        </section>
+        <section class="deck-pill">
+          <span>公共牌堆</span>
+          <strong id="deckCount">24</strong>
+          <span>張</span>
+        </section>
+        <section class="player-count" aria-label="選擇人數">
+          <button class="active" type="button" data-player-count="2">2人</button>
+          <button type="button" data-player-count="3">3人</button>
+          <button type="button" data-player-count="4">4人</button>
+        </section>
+        <button class="soft-button" id="newGameBtn" type="button">重新開始</button>
+        <button class="music-button" id="musicBtn" type="button" aria-pressed="false">音樂 OFF</button>
+      </header>
+
+      <section class="layout">
+        <aside class="players-panel" aria-label="玩家狀態">
+          <div class="panel-heading">
+            <h2>玩家</h2>
+            <span id="phaseBadge">準備中</span>
+          </div>
+          <div id="playersList" class="players-list"></div>
+          <div class="mascot-card">
+            <img src="./assets/bear-dealer.png" alt="手繪熊熊發牌員" />
+            <p id="bearSpeech">歡迎來玩，先抽底牌吧！</p>
+          </div>
+        </aside>
+
+        <section class="table-zone" aria-label="遊戲桌">
+          <div class="table-board">
+            <div class="table-label top" id="dealerHint">所有人從自己的 7 張手牌暗抽底牌</div>
+            <div class="pot" id="potCards"></div>
+            <div class="played-grid" id="playedGrid"></div>
+          </div>
+          <section class="hand-dock">
+            <div class="hand-meta">
+              <div>
+                <span>目前玩家</span>
+                <strong id="activePlayerName">小熊爸爸</strong>
+              </div>
+              <div>
+                <span id="activeTotalLabel">已知點數</span>
+                <strong id="activeTotal">0</strong>
+              </div>
+              <div>
+                <span>手牌</span>
+                <strong id="activeHandCount">7</strong>
+              </div>
+            </div>
+            <div id="activeHand" class="hand-row"></div>
+          </section>
+        </section>
+
+        <aside class="right-panel" aria-label="本局資訊">
+          <section class="rules-card">
+            <h2>遊戲說明</h2>
+            <ul>
+              <li>A 是 1 點，J/Q/K 玩 12 點時是半點。</li>
+              <li>續牌順序：暗、明、暗、明，最多五張。</li>
+              <li>過五關永遠最大，Special Point 是剛好 12 點。</li>
+              <li>爆牌只能從本局牌池分 1 張。</li>
+            </ul>
+          </section>
+          <section class="log-card">
+            <h2>本局記錄</h2>
+            <div id="eventLog" class="event-log"></div>
+          </section>
+          <section class="resolution-card">
+            <h2>計分預覽</h2>
+            <div id="rankingList" class="ranking-list"></div>
+          </section>
+        </aside>
+      </section>
+
+      <nav class="action-bar" aria-label="遊戲操作">
+        <button class="action red" id="standBtn" type="button">
+          <span>停牌</span>
+          <small>換下一位玩家</small>
+        </button>
+        <button class="action green" id="hitBtn" type="button">
+          <span>續牌</span>
+          <small>再抽一張牌</small>
+        </button>
+        <button class="action primary" id="drawBaseBtn" type="button">
+          <span>抽底牌</span>
+          <small>每位玩家暗抽 1 張</small>
+        </button>
+        <button class="action orange" id="settleBtn" type="button">
+          <span>分牌</span>
+          <small>結算本局牌池</small>
+        </button>
+      </nav>
+
+      <dialog id="roundDialog" class="round-dialog">
+        <div class="victory-stage">
+          <img src="./assets/victory-splash.png" alt="熊熊勝利演出" />
+          <div class="victory-copy">
+            <p class="eyebrow" id="roundResultKicker">本局結果</p>
+            <h2 id="roundResultTitle">小熊爸爸獲勝！</h2>
+            <p id="roundResultSubtitle">分牌完成，看看誰賺最多。</p>
+          </div>
+        </div>
+        <div id="roundHighlights" class="round-highlights"></div>
+        <div id="roundResultRows" class="round-result-rows"></div>
+        <button class="soft-button wide" id="nextRoundBtn" type="button">下一局</button>
+      </dialog>
+
+      <dialog id="scoreDialog" class="score-dialog">
+        <div class="dialog-top">
+          <h2>七局結束，計分！</h2>
+          <button id="closeScoreBtn" type="button" aria-label="關閉">×</button>
+        </div>
+        <p>最後計分：A/J/Q/K 都是 1 點，其餘照牌面加總。</p>
+        <div id="finalScores" class="final-scores"></div>
+        <button class="soft-button wide" id="dialogNewGameBtn" type="button">再玩一場</button>
+      </dialog>
+    </main>
+    <script src="./app.js?v=20260628-cute-sfx"></script>
+  </body>
+</html>
